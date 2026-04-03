@@ -1,0 +1,65 @@
+/* 🌌 Background */
+.setup-page {
+  height: 100vh;
+  background: linear-gradient(135deg, #0f172a, #1e3a8a, #9333ea);
+  padding: 20px;
+}
+
+/* 🧊 Glass Card */
+.setup-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 25px;
+  border-radius: 20px;
+
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(20px);
+
+  box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  color: white;
+}
+
+/* 🧩 Sections */
+.section label {
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 5px;
+  display: block;
+  color: #cbd5f5;
+}
+
+/* 🧾 Inputs */
+input, select {
+  background: rgba(255,255,255,0.1) !important;
+  border: none !important;
+  color: white !important;
+  border-radius: 10px !important;
+  padding: 10px;
+}
+
+input::placeholder {
+  color: #cbd5f5;
+}
+
+/* 🚀 Button */
+.start-btn {
+  background: linear-gradient(90deg, #22c55e, #16a34a);
+  border: none;
+  padding: 12px;
+  border-radius: 12px;
+  font-weight: bold;
+  color: white;
+  transition: 0.3s;
+}
+
+.start-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 15px #22c55e;
+}
+
+/* 📱 Mobile Responsive */
+@media (max-width: 500px) {
+  .setup-card {
+    padding: 18px;
+  }
+}

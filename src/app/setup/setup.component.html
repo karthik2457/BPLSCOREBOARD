@@ -1,0 +1,50 @@
+<div class="setup-page d-flex align-items-center justify-content-center">
+
+  <div class="setup-card">
+
+    <h2 class="text-center mb-4">🏏 Create Match</h2>
+
+    <!-- Teams -->
+    <div class="section">
+      <label>Team Details</label>
+
+      <input class="form-control" placeholder="🏏 Enter BAT First TEAM" [(ngModel)]="teamA">
+      <input class="form-control mt-2" placeholder="🏏 Team B Name" [(ngModel)]="teamB">
+    </div>
+
+    <!-- Match Config -->
+    <div class="section mt-3">
+      <label>Match Settings</label>
+
+      <input type="number" class="form-control" placeholder="⏱ Total Overs" [(ngModel)]="overs">
+
+      <select class="form-select mt-2" [(ngModel)]="ruleType">
+        <option value="gully">🏏 Gully Cricket</option>
+        <option value="international">🌍 International</option>
+      </select>
+    </div>
+
+    <!-- Batsmen -->
+    <div class="section mt-3">
+      <label>Opening Batsmen</label>
+
+      <input class="form-control" placeholder="👤 Opener 1" [(ngModel)]="opener1">
+      <input class="form-control mt-2" placeholder="👤 Opener 2" [(ngModel)]="opener2">
+    </div>
+
+    <!-- Bowlers -->
+    <div class="section mt-3">
+      <label>Bowler List</label>
+
+      <input class="form-control" placeholder="🎯 Team A Bowlers (comma separated)" [(ngModel)]="teamABowlersList">
+      <input class="form-control mt-2" placeholder="🎯 Team B Bowlers (comma separated)" [(ngModel)]="teamBBowlersList">
+    </div>
+
+    <!-- Button -->
+    <button class="start-btn mt-4 w-100" (click)="startMatch()">
+      🚀 Start Match
+    </button>
+
+  </div>
+
+</div>

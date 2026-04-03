@@ -1,0 +1,311 @@
+<div *ngIf="viewMode === 'live' || viewMode === 'scorecard'" class="ipl-card mt-5">
+
+  <!-- LEFT: Match Title -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+
+  <!-- LEFT -->
+  <h5 class="mb-0 text-truncate">
+    {{ match?.teamA }} vs {{ match?.teamB }}
+  </h5>
+
+  <!-- RIGHT -->
+  <div class="d-flex flex-wrap gap-2">
+
+    <button class="btn btn-sm"
+      [ngClass]="viewMode === 'live' ? 'btn-success' : 'btn-outline-light'"
+      (click)="viewMode='live'">
+      Live
+    </button>
+
+    <button class="btn btn-sm"
+      [ngClass]="viewMode === 'scorecard' ? 'btn-primary' : 'btn-outline-light'"
+      (click)="viewMode='scorecard'">
+      Scorecard
+    </button>
+
+    <button class="btn btn-sm btn-danger" (click)="newMatch()">
+      New
+    </button>
+
+  </div>
+
+</div>
+
+  <!-- 🏏 Score -->
+  <div class="score-section text-center">
+    <h1>{{match.score}} / {{match.wickets}}</h1>
+    <p>Overs: {{ oversDisplay }}</p>
+    <p>CRR: {{ currentRunRate | number:'1.2-2' }}</p>
+  </div>
+  <!-- 🏆 MATCH RESULT -->
+  <!-- 🏆 MATCH RESULT SECTION -->
+  <div *ngIf="match.isMatchEnded" class="result-box text-center mt-3">
+
+    <!-- 🏆 WINNER -->
+    <h3 class="winner-text">
+      🏆 {{ match.result }}
+    </h3>
+
+    <!-- 🤝 SUPER OVER BUTTON (ONLY IF DRAW) -->
+    <div *ngIf="match.result === 'Match Draw 🤝'" class="mt-2">
+      <button class="btn btn-purple" (click)="startSuperOver()">
+        🔥 Start Super Over
+      </button>
+    </div>
+
+    <!-- 🏆 MVP PLAYER -->
+    <div *ngIf="getMVP()" class="mvp-box mt-3">
+
+      <h4>🏆 Man of the Match</h4>
+
+      <h3 class="mvp-name">
+        {{ getMVP()?.name }}
+      </h3>
+
+      <p>
+        {{ getMVP()?.runs }} runs ({{ getMVP()?.balls }} balls)
+      </p>
+
+    </div>
+
+    <!-- 🔁 NEW MATCH -->
+    <button class="btn btn-warning mt-3" (click)="newMatch()">
+      Start New Match
+    </button>
+
+  </div>
+
+  <!-- 🎯 Target + Need Runs -->
+  <div class="d-flex justify-content-between mt-3">
+
+    <!-- 🏏 LEFT SIDE (Batsmen) -->
+    <div class="players-box">
+
+      <div>
+        <strong>{{ match.striker.name }} *</strong><br>
+        {{ match.striker.runs }} ({{ match.striker.balls }})
+      </div>
+
+      <div class="mt-2">
+        <strong>{{ match.nonStriker.name }}</strong><br>
+        {{ match.nonStriker.runs }} ({{ match.nonStriker.balls }})
+      </div>
+
+    </div>
+
+    <!-- 🎯 RIGHT SIDE (Target + Bowler) -->
+    <div class="text-end">
+
+      <!-- Target -->
+      <div *ngIf="match.innings === 2" class="target-box mb-2">
+        <p class="mb-0">Target: {{ match.target }}</p>
+        <p class="mb-0">
+          Need {{ match.target - match.score }} runs in
+          {{ (match.totalOvers * 6) - (match.currentOver * 6 + match.balls) }} balls
+        </p>
+      </div>
+
+      <!-- Bowler -->
+      <div class="bowler-box">
+
+        <select class="form-select form-select-sm" [(ngModel)]="selectedBowler" (change)="changeBowler()">
+
+          <option value="">Select Bowler</option>
+
+          <option *ngFor="let b of currentBowlerList()" [value]="b">
+            {{ b }}
+          </option>
+
+        </select>
+
+        <div class="mt-1">
+          <strong>{{ match.bowler?.name }}</strong><br>
+          {{ getBowlerOvers(match.bowler.balls) }} overs
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- 🔘 Buttons -->
+  <div class="buttons mt-3">
+    <button class="run-btn" (click)="addRuns(0); $event.stopPropagation()">0</button>
+    <button class="run-btn" (click)="addRuns(1); $event.stopPropagation()">1</button>
+    <button class="run-btn" (click)="addRuns(2); $event.stopPropagation()">2</button>
+    <button class="run-btn" (click)="addRuns(3); $event.stopPropagation()">3</button>
+    <button class="run-btn four" (click)="addRuns(4); $event.stopPropagation()">4</button>
+    <button class="run-btn six" (click)="addRuns(6); $event.stopPropagation()">6</button>
+    <button class="run-btn wide" (click)="addWide()">Wd</button>
+    <button class="run-btn no-ball" (click)="addNoBall()">NB</button>
+    <button class="undo-btn" (click)="undo(); $event.stopPropagation()">Undo</button>
+    <button class="run-btn-wk wicket" (click)="wicket(); $event.stopPropagation()">Wicket</button>
+  </div>
+
+  <!-- 🔴 Current Over -->
+  <div class="mt-3">
+    <strong>Current Over</strong>
+    <div>
+      <span *ngFor="let b of currentOverBalls" class="ball" [ngClass]="{
+          'four-ball': b=='4',
+          'six-ball': b=='6',
+          'wicket-ball': b=='W'
+        }">
+        {{b}}
+      </span>
+    </div>
+  </div>
+
+  <!-- 📊 Previous Overs -->
+  <div *ngFor="let over of oversHistory; let i = index" class="mt-2">
+    <strong>Over {{i+1}}</strong>
+    <div>
+      <span *ngFor="let b of over" class="ball small">{{b}}</span>
+    </div>
+  </div>
+
+
+  <div *ngIf="viewMode === 'scorecard'" class="mt-4">
+
+    <!-- 🔽 1st Innings Dropdown -->
+    <button class="btn btn-dark w-100 mb-2 text-start" (click)="toggleInnings(1)">
+
+      {{ match.teamA }} (1st Innings)
+      <span class="float-end">
+        {{ showInnings1 ? '▲' : '▼' }}
+      </span>
+    </button>
+
+    <!-- 1st Innings Table -->
+    <div *ngIf="showInnings1">
+      <table class="table table-bordered text-white">
+        <thead>
+          <tr>
+            <th>Player</th>
+            <th>R</th>
+            <th>B</th>
+            <th>4s</th>
+            <th>6s</th>
+            <th>SR</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let p of match.teamAPlayers">
+            <td>{{ p.name }}</td>
+            <td>{{ p.runs }}</td>
+            <td>{{ p.balls }}</td>
+            <td>{{ p.fours }}</td>
+            <td>{{ p.sixes }}</td>
+            <td>{{ getStrikeRate(p) | number:'1.0-0' }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <h6 class="mt-3">Bowling - {{ match.teamB }}</h6>
+
+      <table class="table table-bordered text-white">
+        <thead>
+          <tr>
+            <th>Bowler</th>
+            <th>O</th>
+            <th>R</th>
+            <th>W</th>
+            <th>Econ</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let b of match.teamBBowlers">
+            <td>{{ b.name }}</td>
+            <td>{{ getBowlerOvers(b.balls) }}</td>
+            <td>{{ b.runs }}</td>
+            <td>{{ b.wickets }}</td>
+            <td>{{ getEconomy(b) | number:'1.1-2' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 🔽 2nd Innings Dropdown -->
+    <button class="btn btn-dark w-100 mt-3 mb-2 text-start" (click)="toggleInnings(2)">
+
+      {{ match.teamB }} (2nd Innings)
+      <span class="float-end">
+        {{ showInnings2 ? '▲' : '▼' }}
+      </span>
+    </button>
+
+    <!-- 2nd Innings Table -->
+    <div *ngIf="showInnings2">
+      <table class="table table-bordered text-white">
+        <thead>
+          <tr>
+            <th>Player</th>
+            <th>R</th>
+            <th>B</th>
+            <th>4s</th>
+            <th>6s</th>
+            <th>SR</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let p of match.teamBPlayers">
+            <td>{{ p.name }}</td>
+            <td>{{ p.runs }}</td>
+            <td>{{ p.balls }}</td>
+            <td>{{ p.fours }}</td>
+            <td>{{ p.sixes }}</td>
+            <td>{{ getStrikeRate(p) | number:'1.0-0' }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <h6 class="mt-3">Bowling - {{ match.teamA }}</h6>
+
+      <table class="table table-bordered text-white">
+        <thead>
+          <tr>
+            <th>Bowler</th>
+            <th>O</th>
+            <th>R</th>
+            <th>W</th>
+            <th>Econ</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let b of match.teamBBowlers">
+            <td>{{ b.name }}</td>
+            <td>{{ getBowlerOvers(b.balls) }}</td>
+            <td>{{ b.runs }}</td>
+            <td>{{ b.wickets }}</td>
+            <td>{{ getEconomy(b) | number:'1.1-2' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+ 
+
+</div>
+
+ <!-- 🧢 New Batsman Popup -->
+<div *ngIf="showBatsmanPopup" class="popup-overlay">
+
+  <div class="popup-box">
+
+    <h5>New Batsman</h5>
+
+    <input 
+      class="form-control mt-2"
+      placeholder="Enter player name"
+      [(ngModel)]="newBatsmanName"
+    />
+
+    <button class="btn btn-success mt-3 w-100"
+      (click)="addNewBatsman()">
+      Add Player
+    </button>
+
+  </div>
+
+</div>

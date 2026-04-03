@@ -1,0 +1,192 @@
+/* 🌙 IPL CARD */
+.ipl-card {
+  background: linear-gradient(135deg, #0f172a, #1e293b);
+  color: white;
+  padding: 16px;
+  border-radius: 16px;
+  box-shadow: 0 0 20px rgba(0,0,0,0.5);
+}
+
+/* 🏏 SCORE */
+.score-section h1 {
+  font-size: 42px;
+  font-weight: bold;
+}
+
+.score-section p {
+  margin: 2px 0;
+  font-size: 14px;
+}
+
+/* 📱 PLAYERS + TARGET */
+.players-box,
+.bowler-box,
+.target-box {
+  background: #111827;
+  padding: 10px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+/* 🔘 BUTTON GRID (RESPONSIVE) */
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+/* 📱 MOBILE FIX */
+@media (max-width: 768px) {
+  .buttons {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .score-section h1 {
+    font-size: 32px;
+  }
+
+  .ipl-card {
+    padding: 12px;
+  }
+}
+
+/* 📱 SMALL MOBILE */
+@media (max-width: 480px) {
+  .buttons {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .score-section h1 {
+    font-size: 28px;
+  }
+}
+
+/* 🔘 BUTTON STYLE */
+.run-btn,
+.undo-btn,
+.run-btn-wk {
+  padding: 10px;
+  border-radius: 10px;
+  border: none;
+  font-weight: bold;
+  transition: 0.2s;
+}
+
+.run-btn {
+  background: #334155;
+  color: white;
+}
+
+.run-btn:hover {
+  transform: scale(1.08);
+}
+
+/* 🎯 SPECIAL */
+.four { background: #2563eb; }
+.six { background: #16a34a; }
+.wicket { background: #dc2626; }
+.wide { background: #9333ea; }
+.no-ball { background: #f59e0b; }
+
+.undo-btn {
+  background: #facc15;
+  color: black;
+}
+
+.run-btn-wk {
+  background: #dc2626;
+  color: white;
+  grid-column: span 2;
+}
+
+/* 🔴 BALL UI */
+.ball {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 36px;
+  height: 36px;
+  margin: 4px;
+  border-radius: 50%;
+  background: #1e293b;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+/* COLORS */
+.four-ball { background: #2563eb; }
+.six-ball { background: #16a34a; }
+.wicket-ball { background: #dc2626; }
+
+/* SMALL BALL */
+.small {
+  width: 28px;
+  height: 28px;
+  font-size: 11px;
+}
+
+/* 🏆 RESULT BOX */
+.result-box {
+  background: linear-gradient(90deg, #facc15, #f97316);
+  padding: 12px;
+  border-radius: 10px;
+  color: black;
+  text-align: center;
+}
+
+.winner-text {
+  font-size: 20px;
+}
+
+/* MVP */
+.mvp-box {
+  background: #020617;
+  padding: 10px;
+  border-radius: 10px;
+  color: #facc15;
+}
+
+.mvp-name {
+  font-size: 20px;
+  font-weight: bold;
+}
+
+/* 🔥 SUPER OVER */
+.btn-purple {
+  background: linear-gradient(90deg, #9333ea, #7c3aed);
+  border: none;
+  color: white;
+}
+
+/* 📊 TABLE FIX */
+.table {
+  font-size: 13px;
+}
+
+@media (max-width: 768px) {
+  .table {
+    font-size: 11px;
+  }
+}
+
+.popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+}
+
+.popup-box {
+  background: #1e293b;
+  padding: 20px;
+  border-radius: 15px;
+  width: 300px;
+  color: white;
+  text-align: center;
+}
