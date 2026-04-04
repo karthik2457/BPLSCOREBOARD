@@ -114,6 +114,9 @@
             {{ b }}
           </option>
 
+          <!-- 🔥 NEW OPTION -->
+          <option value="__new__">+ Add New Bowler</option>
+
         </select>
 
         <div class="mt-1">
@@ -332,4 +335,18 @@
     </button>
   </div>
 
+</div>
+
+<div *ngIf="showNewBowlerPopup" class="popup-overlay">
+  <div class="popup-box">
+
+    <h5>New Bowler</h5>
+
+    <input class="form-control mt-2" placeholder="Enter bowler name" [(ngModel)]="newBowlerName" />
+
+    <button class="btn btn-success mt-3 w-100" (click)="addNewBowler()">
+      Add Bowler
+    </button>
+
+  </div>
 </div>

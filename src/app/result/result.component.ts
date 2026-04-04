@@ -9,6 +9,8 @@ import { Router } from '@angular/router';
 })
 export class ResultComponent implements OnInit {
   showBatsmanPopup = false;
+  showNewBowlerPopup = false;
+newBowlerName = '';
   newBatsmanName = '';
   match: any;
   history: any[] = [];
@@ -54,6 +56,8 @@ export class ResultComponent implements OnInit {
     // ✅ initialize safely
     this.match.teamAPlayers = this.match.teamAPlayers || [];
     this.match.teamBPlayers = this.match.teamBPlayers || [];
+    this.match.teamABowlersList = this.match.teamABowlersList || [];
+    this.match.teamBBowlersList = this.match.teamBBowlersList || [];
     this.match.innings = this.match.innings || 1;
     this.match.isMatchEnded = this.match.isMatchEnded || false;
   }
@@ -408,7 +412,7 @@ export class ResultComponent implements OnInit {
       this.currentOverBalls = [];
 
       // ✅ SAVE CURRENT BOWLER DATA
-      
+
 
       // next over
       this.match.currentOver++;
@@ -554,19 +558,59 @@ export class ResultComponent implements OnInit {
   }
   changeBowler() {
 
-    if (!this.selectedBowler) return;
-
-    this.saveBowlerStats(); // save old bowler
-
-    this.match.bowler = {
-      name: this.selectedBowler,
-      balls: 0,
-      runs: 0,
-      wickets: 0
-    };
-
-    this.bowlerSaved = false; // 🔥 reset for new bowler
+  // 👉 If user selects "Add New Bowler"
+  if (this.selectedBowler === '__new__') {
+    this.showNewBowlerPopup = true;
+    return;
   }
+
+  if (!this.selectedBowler) return;
+
+  this.saveBowlerStats(); // save old bowler
+
+  this.match.bowler = {
+    name: this.selectedBowler,
+    balls: 0,
+    runs: 0,
+    wickets: 0
+  };
+
+  this.bowlerSaved = false;
+}
+
+addNewBowler() {
+
+  let name = this.newBowlerName.trim();
+
+  if (!name) {
+    name = 'Bowler ' + Math.floor(Math.random() * 100);
+  }
+
+  // 🔥 Add to correct team list
+  if (this.match.innings === 1) {
+    this.match.teamBBowlersList.push(name);
+  } else {
+    this.match.teamABowlersList.push(name);
+  }
+
+  // 👉 Set as current bowler
+  this.selectedBowler = name;
+
+  this.match.bowler = {
+    name: name,
+    balls: 0,
+    runs: 0,
+    wickets: 0
+  };
+
+  this.bowlerSaved = false;
+
+  // reset
+  this.newBowlerName = '';
+  this.showNewBowlerPopup = false;
+
+  this.save();
+}
 
   getMVP() {
     const allPlayers = [
