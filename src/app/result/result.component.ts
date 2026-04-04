@@ -19,6 +19,10 @@ export class ResultComponent implements OnInit {
   bowlerSaved = false;
   isNoBallActive = false;
   viewMode: 'live' | 'scorecard' = 'live';
+  showWicketPopup = false;
+  wicketType: 'bowled' | 'caught' | 'runout' = 'bowled';
+
+  runOutRuns = 0;
 
   currentOverBalls: string[] = [];
   oversHistory: string[][] = [];
@@ -40,7 +44,7 @@ export class ResultComponent implements OnInit {
 
 
       this.match.bowler = {
-        name,
+        name: this.selectedBowler || 'Bowler',
         balls: 0,
         runs: 0,
         wickets: 0
@@ -78,25 +82,25 @@ export class ResultComponent implements OnInit {
 
   addNewBatsman() {
 
-  let name = this.newBatsmanName.trim();
+    let name = this.newBatsmanName.trim();
 
-  if (!name) {
-    name = 'Player ' + (this.match.wickets + 1);
+    if (!name) {
+      name = 'Player ' + (this.match.wickets + 1);
+    }
+
+    this.match.striker = {
+      name: name,
+      runs: 0,
+      balls: 0,
+      fours: 0,
+      sixes: 0
+    };
+
+    this.newBatsmanName = '';
+    this.showBatsmanPopup = false;
+
+    this.save();
   }
-
-  this.match.striker = {
-    name: name,
-    runs: 0,
-    balls: 0,
-    fours: 0,
-    sixes: 0
-  };
-
-  this.newBatsmanName = '';
-  this.showBatsmanPopup = false;
-
-  this.save();
-}
 
   addNoBall() {
     if (this.match.isMatchEnded) return;
@@ -264,29 +268,103 @@ export class ResultComponent implements OnInit {
 
     this.saveState();
 
-    // ❌ No ball case (optional logic)
+    // no-ball case
     if (this.isNoBallActive) {
       this.isNoBallActive = false;
       return;
     }
 
-    this.match.wickets++;
-    this.match.striker.balls++;
+    // open popup
+    this.showWicketPopup = true;
+  }
 
-    this.currentOverBalls.push('W');
+  confirmWicket() {
 
-    this.updateBall();
+    let name = this.newBatsmanName.trim();
+    if (!name) {
+      name = 'Player ' + (this.match.wickets + 1);
+    }
 
+    let dismissal = '';
+
+    // =========================
+    // 🧨 RUN OUT
+    // =========================
+    if (this.wicketType === 'runout') {
+
+      const runs = Number(this.runOutRuns) || 0;
+
+      this.match.wickets++; // ✅ important
+
+      this.match.score += runs;
+      this.match.striker.runs += runs;
+
+      this.match.striker.balls++;
+
+      this.currentOverBalls.push(runs > 0 ? runs + 'W' : 'W');
+
+      dismissal = 'run out';
+
+      this.updateBall();
+    }
+    // =========================
+    // 🎯 BOWLED
+    // =========================
+    else if (this.wicketType === 'bowled') {
+
+      this.match.wickets++;
+
+      this.match.striker.balls++;
+      this.match.bowler.wickets++;
+      this.currentOverBalls.push('W');
+
+      dismissal = `b ${this.match.bowler?.name || 'Bowler'}`;
+
+      this.updateBall();
+    }
+
+    // =========================
+    // 🧤 CAUGHT
+    // =========================
+    else if (this.wicketType === 'caught') {
+
+      this.match.wickets++;
+
+      this.match.striker.balls++;
+      this.match.bowler.wickets++;
+
+      this.currentOverBalls.push('W');
+
+      dismissal = `c & b ${this.match.bowler?.name || 'Bowler'}`;
+
+      this.updateBall();
+    }
+
+    // =========================
+    // SAVE DISMISSAL
+    // =========================
+    this.match.striker.dismissal = dismissal;
+
+    this.addPlayerIfNotExists(this.match.striker);
+
+    // =========================
+    // NEW BATSMAN
+    // =========================
     this.match.striker = {
-      name: 'New Player',
+      name: name,
       runs: 0,
       balls: 0,
       fours: 0,
       sixes: 0
     };
 
+    // reset
+    this.runOutRuns = 0;
+    this.newBatsmanName = '';
+    this.wicketType = 'bowled';
+    this.showWicketPopup = false;
+
     this.save();
-      this.showBatsmanPopup = true;
   }
 
   // =========================
@@ -330,7 +408,7 @@ export class ResultComponent implements OnInit {
       this.currentOverBalls = [];
 
       // ✅ SAVE CURRENT BOWLER DATA
-      this.saveBowlerStats();
+      
 
       // next over
       this.match.currentOver++;
@@ -341,7 +419,7 @@ export class ResultComponent implements OnInit {
       // ✅ ASK NEW BOWLER
 
       this.match.bowler = {
-        name,
+        name: this.selectedBowler || 'Bowler',
         balls: 0,
         runs: 0,
         wickets: 0
