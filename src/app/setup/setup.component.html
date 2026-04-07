@@ -1,49 +1,85 @@
-<div class="setup-page d-flex align-items-center justify-content-center">
+<div class="setup-page">
 
-  <div class="setup-card">
+  <div class="container-box">
 
-    <h2 class="text-center mb-4">🏏 Create Match</h2>
+    <!-- 🏏 LEFT: SETUP -->
+    <div class="setup-card">
 
-    <!-- Teams -->
-    <div class="section">
-      <label>Team Details</label>
+      <h2 class="title">🏏 Create Match</h2>
 
-      <input class="form-control" placeholder="🏏 Enter BAT First TEAM" [(ngModel)]="teamA">
-      <input class="form-control mt-2" placeholder="🏏 Team B Name" [(ngModel)]="teamB">
+      <!-- 🔥 Resume -->
+      <div *ngIf="hasOngoingMatch" class="resume-box">
+        <div class="resume-text">
+          <h6>Ongoing Match</h6>
+          <p>Continue where you left</p>
+        </div>
+
+        <div class="resume-actions">
+          <button class="resume-btn" (click)="resumeMatch()">▶ Resume</button>
+          <button class="delete-btn" (click)="deleteMatch()">🗑</button>
+        </div>
+      </div>
+
+      <!-- Team -->
+      <div class="section">
+        <label>Team Details</label>
+        <input placeholder="Team A (Bat First)" [(ngModel)]="teamA">
+        <input placeholder="Team B" [(ngModel)]="teamB">
+      </div>
+
+      <!-- Match -->
+      <div class="section">
+        <label>Match Settings</label>
+        <input type="number" [(ngModel)]="overs">
+
+        <select [(ngModel)]="ruleType">
+          <option value="gully">Gully Cricket</option>
+          <option value="international">International</option>
+        </select>
+      </div>
+
+      <!-- Openers -->
+      <div class="section">
+        <label>Opening Batsmen</label>
+        <input placeholder="Opener 1" [(ngModel)]="opener1">
+        <input placeholder="Opener 2" [(ngModel)]="opener2">
+      </div>
+
+      <!-- Bowlers -->
+      <div class="section">
+        <label>Bowler List</label>
+        <input placeholder="Team A Bowlers (a,b,c)" [(ngModel)]="teamABowlersList">
+        <input placeholder="Team B Bowlers (a,b,c)" [(ngModel)]="teamBBowlersList">
+      </div>
+
+      <!-- Button -->
+      <button class="start-btn" (click)="startMatch()">
+        🚀 Start Match
+      </button>
+
     </div>
 
-    <!-- Match Config -->
-    <div class="section mt-3">
-      <label>Match Settings</label>
+    <!-- 📜 RIGHT: HISTORY -->
+    <div *ngIf="matchHistory.length" class="history-card-container">
 
-      <input type="number" class="form-control" placeholder="⏱ Total Overs" [(ngModel)]="overs">
+      <h4>📜 Match History</h4>
 
-      <select class="form-select mt-2" [(ngModel)]="ruleType">
-        <option value="gully">🏏 Gully Cricket</option>
-        <option value="international">🌍 International</option>
-      </select>
+      <div *ngFor="let m of matchHistory; let i = index" class="history-card">
+
+        <div class="history-info">
+          <strong>{{ m.teamA }} vs {{ m.teamB }}</strong>
+          <p class="result">{{ m.result }}</p>
+          <small>{{ m.date }}</small>
+        </div>
+
+        <div class="history-actions">
+          <button class="view-btn" (click)="viewMatch(m)">View</button>
+          <button class="delete-btn" (click)="deleteHistory(i)">🗑</button>
+        </div>
+
+      </div>
+
     </div>
-
-    <!-- Batsmen -->
-    <div class="section mt-3">
-      <label>Opening Batsmen</label>
-
-      <input class="form-control" placeholder="👤 Opener 1" [(ngModel)]="opener1">
-      <input class="form-control mt-2" placeholder="👤 Opener 2" [(ngModel)]="opener2">
-    </div>
-
-    <!-- Bowlers -->
-    <div class="section mt-3">
-      <label>Bowler List</label>
-
-      <input class="form-control" placeholder="🎯 Team A Bowlers (comma separated)" [(ngModel)]="teamABowlersList">
-      <input class="form-control mt-2" placeholder="🎯 Team B Bowlers (comma separated)" [(ngModel)]="teamBBowlersList">
-    </div>
-
-    <!-- Button -->
-    <button class="start-btn mt-4 w-100" (click)="startMatch()">
-      🚀 Start Match
-    </button>
 
   </div>
 

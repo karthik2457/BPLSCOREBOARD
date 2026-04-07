@@ -320,12 +320,27 @@
       <option value="runout">Run Out</option>
     </select>
 
+
+    <select *ngIf="wicketType === 'runout'" [(ngModel)]="runOutPlayer" class="form-select mt-2">
+
+      <option value="striker">{{ match.striker.name }} out</option>
+      <option value="nonStriker">{{ match.nonStriker.name }} out</option>
+
+    </select>
     <!-- Runout runs -->
     <input *ngIf="wicketType === 'runout'" type="number" class="form-control mt-2" placeholder="Runs completed"
       [(ngModel)]="runOutRuns" />
 
+
     <!-- New batsman -->
     <input class="form-control mt-2" placeholder="New batsman name" [(ngModel)]="newBatsmanName" />
+    <!-- <select *ngIf="wicketType === 'runout'"
+        [(ngModel)]="nextStriker"
+        class="form-select mt-2">
+  <option value="new">New Batsman on Strike</option>
+  <option value="old">Old Batsman on Strike</option>
+</select> -->
+
 
     <button class="btn btn-danger mt-3 w-100" (click)="confirmWicket()">
       Confirm
@@ -344,8 +359,33 @@
 
     <input class="form-control mt-2" placeholder="Enter bowler name" [(ngModel)]="newBowlerName" />
 
-    <button class="btn btn-success mt-3 w-100" (click)="addNewBowler()">
-      Add Bowler
+    <!-- ✅ ADD BUTTONS -->
+    <div class="d-flex gap-2 mt-3">
+
+      <button class="btn btn-success w-100" (click)="addNewBowler()">
+        Add Bowler
+      </button>
+
+      <button class="btn btn-secondary w-100" (click)="cancelNewBowler()">
+        Cancel
+      </button>
+
+    </div>
+
+  </div>
+</div>
+
+<div *ngIf="showStrikePopup" class="popup-overlay">
+  <div class="popup-box">
+
+    <h5>Who is on Strike?</h5>
+
+    <button class="btn btn-primary w-100 mt-2" (click)="confirmStrike('new')">
+      {{ tempRunoutData?.newPlayer?.name || 'New Player' }}
+    </button>
+
+    <button class="btn btn-secondary w-100 mt-2" (click)="confirmStrike('old')">
+      {{ tempRunoutData?.otherPlayer?.name }}
     </button>
 
   </div>

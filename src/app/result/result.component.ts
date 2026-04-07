@@ -10,14 +10,20 @@ import { Router } from '@angular/router';
 export class ResultComponent implements OnInit {
   showBatsmanPopup = false;
   showNewBowlerPopup = false;
-newBowlerName = '';
+  newBowlerName = '';
+  outPlayerName: string = '';
+  runOutPlayer: 'striker' | 'nonStriker' = 'striker';
+  nextStriker: 'new' | 'old' = 'new';
   newBatsmanName = '';
+  showStrikePopup = false;
+  tempRunoutData: any = null;
   match: any;
   history: any[] = [];
   private ballLock = false;
   showInnings1 = false;
   showInnings2 = false;
   selectedBowler: string = '';
+  strikeDecision: string = '';
   bowlerSaved = false;
   isNoBallActive = false;
   viewMode: 'live' | 'scorecard' = 'live';
@@ -32,11 +38,22 @@ newBowlerName = '';
   constructor(private matchService: MatchService, private router: Router) { }
 
   ngOnInit() {
-    this.match = this.matchService.getCurrentMatch();
+    const data = localStorage.getItem('matchData');
 
-    if (!this.match) {
+    if (!data) {
       this.router.navigate(['/setup']);
       return;
+    }
+
+    const parsed = JSON.parse(data);
+
+    this.match = parsed.match;
+    this.currentOverBalls = parsed.currentOverBalls || [];
+    this.oversHistory = parsed.oversHistory || [];
+
+    // fallback safety
+    if (!this.match) {
+      this.router.navigate(['/setup']);
     }
     this.match.bowler = this.match.bowler || {
       name: 'Bowler',
@@ -175,7 +192,13 @@ newBowlerName = '';
   }
 
   save() {
-    this.matchService.saveCurrentMatch(this.match);
+    const data = {
+      match: this.match,
+      currentOverBalls: this.currentOverBalls,
+      oversHistory: this.oversHistory
+    };
+
+    localStorage.setItem('matchData', JSON.stringify(data));
   }
 
   // =========================
@@ -282,6 +305,37 @@ newBowlerName = '';
     this.showWicketPopup = true;
   }
 
+  confirmStrike(finalStriker: 'new' | 'old') {
+
+    const data = this.tempRunoutData;
+
+    if (!data) return;
+
+    if (finalStriker === 'new') {
+      this.match.striker = data.newPlayer;
+      this.match.nonStriker = data.otherPlayer;
+    } else {
+      this.match.striker = data.otherPlayer;
+      this.match.nonStriker = data.newPlayer;
+    }
+
+    this.updateBall();
+
+    // reset
+    this.tempRunoutData = null;
+    this.showStrikePopup = false;
+    this.runOutRuns = 0;
+    this.newBatsmanName = '';
+
+    this.save();
+  }
+  cancelNewBowler() {
+    this.newBowlerName = '';
+    this.showNewBowlerPopup = false;
+
+    // restore previous bowler instead of clearing
+    this.selectedBowler = this.match.bowler?.name || '';
+  }
   confirmWicket() {
 
     let name = this.newBatsmanName.trim();
@@ -298,18 +352,56 @@ newBowlerName = '';
 
       const runs = Number(this.runOutRuns) || 0;
 
-      this.match.wickets++; // ✅ important
-
       this.match.score += runs;
       this.match.striker.runs += runs;
-
       this.match.striker.balls++;
 
       this.currentOverBalls.push(runs > 0 ? runs + 'W' : 'W');
 
-      dismissal = 'run out';
+      this.match.wickets++;
 
-      this.updateBall();
+      // identify players
+      let outPlayer;
+      let otherPlayer;
+
+      if (this.runOutPlayer === 'striker') {
+        outPlayer = this.match.striker;
+        otherPlayer = this.match.nonStriker;
+      } else {
+        outPlayer = this.match.nonStriker;
+        otherPlayer = this.match.striker;
+      }
+
+      outPlayer.dismissal = 'run out';
+      this.addPlayerIfNotExists({ ...outPlayer });
+
+      // prepare new batsman
+      let name = this.newBatsmanName.trim();
+      if (!name) {
+        name = 'Player ' + (this.match.wickets + 1);
+      }
+
+      const newPlayer = {
+        name: name,
+        runs: 0,
+        balls: 0,
+        fours: 0,
+        sixes: 0
+      };
+
+      // 🧠 STORE TEMP DATA
+      this.tempRunoutData = {
+        runs,
+        outPlayer,
+        otherPlayer,
+        newPlayer
+      };
+
+      // 👉 SHOW STRIKE POPUP
+      this.showStrikePopup = true;
+      this.showWicketPopup = false;
+
+      return;
     }
     // =========================
     // 🎯 BOWLED
@@ -549,6 +641,7 @@ newBowlerName = '';
       const runsShort = this.match.target - this.match.score - 1;
       this.match.result = `${this.match.teamA} won by ${runsShort} runs`;
     }
+    this.matchService.saveMatchToHistory(this.match);
   }
 
   currentBowlerList() {
@@ -558,59 +651,59 @@ newBowlerName = '';
   }
   changeBowler() {
 
-  // 👉 If user selects "Add New Bowler"
-  if (this.selectedBowler === '__new__') {
-    this.showNewBowlerPopup = true;
-    return;
+    // 👉 If user selects "Add New Bowler"
+    if (this.selectedBowler === '__new__') {
+      this.showNewBowlerPopup = true;
+      return;
+    }
+
+    if (!this.selectedBowler) return;
+
+    this.saveBowlerStats(); // save old bowler
+
+    this.match.bowler = {
+      name: this.selectedBowler,
+      balls: 0,
+      runs: 0,
+      wickets: 0
+    };
+
+    this.bowlerSaved = false;
   }
 
-  if (!this.selectedBowler) return;
+  addNewBowler() {
 
-  this.saveBowlerStats(); // save old bowler
+    let name = this.newBowlerName.trim();
 
-  this.match.bowler = {
-    name: this.selectedBowler,
-    balls: 0,
-    runs: 0,
-    wickets: 0
-  };
+    if (!name) {
+      name = 'Bowler ' + Math.floor(Math.random() * 100);
+    }
 
-  this.bowlerSaved = false;
-}
+    // 🔥 Add to correct team list
+    if (this.match.innings === 1) {
+      this.match.teamBBowlersList.push(name);
+    } else {
+      this.match.teamABowlersList.push(name);
+    }
 
-addNewBowler() {
+    // 👉 Set as current bowler
+    this.selectedBowler = name;
 
-  let name = this.newBowlerName.trim();
+    this.match.bowler = {
+      name: name,
+      balls: 0,
+      runs: 0,
+      wickets: 0
+    };
 
-  if (!name) {
-    name = 'Bowler ' + Math.floor(Math.random() * 100);
+    this.bowlerSaved = false;
+
+    // reset
+    this.newBowlerName = '';
+    this.showNewBowlerPopup = false;
+
+    this.save();
   }
-
-  // 🔥 Add to correct team list
-  if (this.match.innings === 1) {
-    this.match.teamBBowlersList.push(name);
-  } else {
-    this.match.teamABowlersList.push(name);
-  }
-
-  // 👉 Set as current bowler
-  this.selectedBowler = name;
-
-  this.match.bowler = {
-    name: name,
-    balls: 0,
-    runs: 0,
-    wickets: 0
-  };
-
-  this.bowlerSaved = false;
-
-  // reset
-  this.newBowlerName = '';
-  this.showNewBowlerPopup = false;
-
-  this.save();
-}
 
   getMVP() {
     const allPlayers = [

@@ -1,52 +1,70 @@
 /* 🌌 Background */
 .setup-page {
-  height: 100vh;
+  min-height: 100vh;
   background: linear-gradient(135deg, #0f172a, #1e3a8a, #9333ea);
   padding: 20px;
 }
 
-/* 🧊 Glass Card */
+/* 🔥 Main Layout */
+.container-box {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+/* 🧊 Setup Card */
 .setup-card {
   width: 100%;
   max-width: 420px;
   padding: 25px;
   border-radius: 20px;
-
   background: rgba(255, 255, 255, 0.08);
   backdrop-filter: blur(20px);
-
   box-shadow: 0 10px 40px rgba(0,0,0,0.5);
   color: white;
 }
 
-/* 🧩 Sections */
+/* 📜 History Container */
+.history-card-container {
+  width: 100%;
+  max-width: 420px;
+  padding: 20px;
+  border-radius: 20px;
+  background: rgba(0, 0, 0, 0.5);
+  color: white;
+}
+
+/* 🧾 Section */
+.section {
+  margin-top: 15px;
+}
+
 .section label {
-  font-size: 14px;
-  font-weight: bold;
-  margin-bottom: 5px;
-  display: block;
+  font-size: 13px;
   color: #cbd5f5;
 }
 
 /* 🧾 Inputs */
 input, select {
-  background: rgba(255,255,255,0.1) !important;
-  border: none !important;
-  color: white !important;
-  border-radius: 10px !important;
+  width: 100%;
+  margin-top: 5px;
   padding: 10px;
-}
-
-input::placeholder {
-  color: #cbd5f5;
-}
-
-/* 🚀 Button */
-.start-btn {
-  background: linear-gradient(90deg, #22c55e, #16a34a);
+  border-radius: 10px;
   border: none;
+  background: rgba(255,255,255,0.1);
+  color: white;
+}
+
+/* 🚀 Start Button */
+.start-btn {
+  width: 100%;
+  margin-top: 20px;
   padding: 12px;
   border-radius: 12px;
+  border: none;
+  background: linear-gradient(90deg, #22c55e, #16a34a);
   font-weight: bold;
   color: white;
   transition: 0.3s;
@@ -54,12 +72,68 @@ input::placeholder {
 
 .start-btn:hover {
   transform: scale(1.05);
-  box-shadow: 0 0 15px #22c55e;
 }
 
-/* 📱 Mobile Responsive */
-@media (max-width: 500px) {
-  .setup-card {
-    padding: 18px;
+/* 🔥 Resume Box */
+.resume-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(0,0,0,0.6);
+  padding: 12px;
+  border-radius: 12px;
+  margin-bottom: 15px;
+}
+
+.resume-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* Buttons */
+.resume-btn {
+  background: #22c55e;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 8px;
+  color: white;
+}
+
+.delete-btn {
+  background: #ef4444;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 8px;
+  color: white;
+}
+
+.view-btn {
+  background: #3b82f6;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 8px;
+  color: white;
+}
+
+/* 📜 History Cards */
+.history-card {
+  background: rgba(255,255,255,0.08);
+  padding: 12px;
+  border-radius: 10px;
+  margin-top: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.result {
+  color: #facc15;
+}
+
+/* 📱 Mobile */
+@media (max-width: 768px) {
+  .container-box {
+    flex-direction: column;
+    align-items: center;
   }
 }
