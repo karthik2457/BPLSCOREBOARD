@@ -390,3 +390,82 @@
 
   </div>
 </div>
+
+
+<!-- 🏏 2nd Innings Openers Popup -->
+<!-- 🏏 2nd Innings Openers Popup -->
+<div class="popup-overlay" *ngIf="showOpenerPopup">
+
+  <div class="popup-card">
+
+    <h3>🏏 Enter Team B Openers</h3>
+
+    <input
+      class="form-control mt-2"
+      placeholder="Opener 1"
+      [(ngModel)]="teamBOpener1">
+
+    <input
+      class="form-control mt-2"
+      placeholder="Opener 2"
+      [(ngModel)]="teamBOpener2">
+
+    <!-- 🔥 STRIKE SELECTION -->
+    <div class="mt-3 text-start">
+
+      <label class="mb-1">🎯 Who takes strike?</label>
+
+      <div>
+        <input type="radio"
+               name="strike"
+               value="opener1"
+               [(ngModel)]="strikePlayer">
+        {{ teamBOpener1 || 'Opener 1' }}
+      </div>
+
+      <div>
+        <input type="radio"
+               name="strike"
+               value="opener2"
+               [(ngModel)]="strikePlayer">
+        {{ teamBOpener2 || 'Opener 2' }}
+      </div>
+
+    </div>
+
+    <div class="popup-actions mt-3">
+
+      <button class="btn btn-success w-100"
+              (click)="confirmOpeners()">
+        ✅ Start 2nd Innings
+      </button>
+
+      <button class="btn btn-danger w-100 mt-2"
+              (click)="cancelOpeners()">
+        ❌ Cancel
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- 🧠 Strike Decision Popup -->
+<!-- <div *ngIf="showStrikePopup" class="popup-overlay">
+  <div class="popup-box">
+
+    <h5>Who is on strike next over?</h5>
+
+    <button class="btn btn-success w-100 mt-2"
+      (click)="confirmStrike('new')">
+      New Batsman
+    </button>
+
+    <button class="btn btn-primary w-100 mt-2"
+      (click)="confirmStrike('old')">
+      Existing Batsman
+    </button>
+
+  </div>
+</div> -->

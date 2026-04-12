@@ -8,6 +8,11 @@ import { Router } from '@angular/router';
   styleUrls: ['./result.component.css']
 })
 export class ResultComponent implements OnInit {
+  showOpenerPopup = false;
+  strikePlayer: 'opener1' | 'opener2' = 'opener1';
+  teamBOpener1 = '';
+  teamBOpener2 = '';
+
   showBatsmanPopup = false;
   showNewBowlerPopup = false;
   newBowlerName = '';
@@ -29,6 +34,7 @@ export class ResultComponent implements OnInit {
   viewMode: 'live' | 'scorecard' = 'live';
   showWicketPopup = false;
   wicketType: 'bowled' | 'caught' | 'runout' = 'bowled';
+  lastBallWicket = false;
 
   runOutRuns = 0;
 
@@ -295,13 +301,15 @@ export class ResultComponent implements OnInit {
 
     this.saveState();
 
-    // no-ball case
     if (this.isNoBallActive) {
       this.isNoBallActive = false;
       return;
     }
 
-    // open popup
+    // ✅ detect last ball
+    const isLastBall = (this.match.balls === 5);
+    this.lastBallWicket = isLastBall;
+
     this.showWicketPopup = true;
   }
 
@@ -343,110 +351,32 @@ export class ResultComponent implements OnInit {
       name = 'Player ' + (this.match.wickets + 1);
     }
 
+    const isLastBall = (this.match.balls === 5);
+    this.lastBallWicket = isLastBall;
+
     let dismissal = '';
 
     // =========================
-    // 🧨 RUN OUT
+    // 🧨 COMMON WICKET LOGIC
     // =========================
-    if (this.wicketType === 'runout') {
+    this.match.wickets++;
+    this.match.striker.balls++;
+    this.match.bowler.wickets++;
 
-      const runs = Number(this.runOutRuns) || 0;
+    this.currentOverBalls.push('W');
 
-      this.match.score += runs;
-      this.match.striker.runs += runs;
-      this.match.striker.balls++;
+    dismissal = this.wicketType === 'bowled'
+      ? `b ${this.match.bowler?.name || 'Bowler'}`
+      : this.wicketType === 'caught'
+        ? `c & b ${this.match.bowler?.name || 'Bowler'}`
+        : 'run out';
 
-      this.currentOverBalls.push(runs > 0 ? runs + 'W' : 'W');
-
-      this.match.wickets++;
-
-      // identify players
-      let outPlayer;
-      let otherPlayer;
-
-      if (this.runOutPlayer === 'striker') {
-        outPlayer = this.match.striker;
-        otherPlayer = this.match.nonStriker;
-      } else {
-        outPlayer = this.match.nonStriker;
-        otherPlayer = this.match.striker;
-      }
-
-      outPlayer.dismissal = 'run out';
-      this.addPlayerIfNotExists({ ...outPlayer });
-
-      // prepare new batsman
-      let name = this.newBatsmanName.trim();
-      if (!name) {
-        name = 'Player ' + (this.match.wickets + 1);
-      }
-
-      const newPlayer = {
-        name: name,
-        runs: 0,
-        balls: 0,
-        fours: 0,
-        sixes: 0
-      };
-
-      // 🧠 STORE TEMP DATA
-      this.tempRunoutData = {
-        runs,
-        outPlayer,
-        otherPlayer,
-        newPlayer
-      };
-
-      // 👉 SHOW STRIKE POPUP
-      this.showStrikePopup = true;
-      this.showWicketPopup = false;
-
-      return;
-    }
-    // =========================
-    // 🎯 BOWLED
-    // =========================
-    else if (this.wicketType === 'bowled') {
-
-      this.match.wickets++;
-
-      this.match.striker.balls++;
-      this.match.bowler.wickets++;
-      this.currentOverBalls.push('W');
-
-      dismissal = `b ${this.match.bowler?.name || 'Bowler'}`;
-
-      this.updateBall();
-    }
-
-    // =========================
-    // 🧤 CAUGHT
-    // =========================
-    else if (this.wicketType === 'caught') {
-
-      this.match.wickets++;
-
-      this.match.striker.balls++;
-      this.match.bowler.wickets++;
-
-      this.currentOverBalls.push('W');
-
-      dismissal = `c & b ${this.match.bowler?.name || 'Bowler'}`;
-
-      this.updateBall();
-    }
-
-    // =========================
-    // SAVE DISMISSAL
-    // =========================
+    // save out player
     this.match.striker.dismissal = dismissal;
+    this.addPlayerIfNotExists({ ...this.match.striker });
 
-    this.addPlayerIfNotExists(this.match.striker);
-
-    // =========================
-    // NEW BATSMAN
-    // =========================
-    this.match.striker = {
+    // prepare new batsman
+    const newPlayer = {
       name: name,
       runs: 0,
       balls: 0,
@@ -454,13 +384,37 @@ export class ResultComponent implements OnInit {
       sixes: 0
     };
 
-    // reset
+    // =========================
+    // 🧠 LAST BALL → ASK USER
+    // =========================
+    if (isLastBall) {
+
+      this.tempRunoutData = {
+        outPlayer: this.match.striker,
+        otherPlayer: this.match.nonStriker,
+        newPlayer
+      };
+
+      this.showStrikePopup = true;
+      this.showWicketPopup = false;
+
+      return; // ❗ STOP here
+    }
+
+    // =========================
+    // NORMAL BALL
+    // =========================
+    this.match.striker = newPlayer;
+
+    this.updateBall();
+
+    this.resetWicketUI();
+  }
+  resetWicketUI() {
     this.runOutRuns = 0;
     this.newBatsmanName = '';
     this.wicketType = 'bowled';
     this.showWicketPopup = false;
-
-    this.save();
   }
 
   // =========================
@@ -498,21 +452,21 @@ export class ResultComponent implements OnInit {
 
     // ✅ OVER COMPLETE
     if (this.match.balls === 6) {
+
       this.saveBowlerStats();
-      // save over history
+
       this.oversHistory.push([...this.currentOverBalls]);
       this.currentOverBalls = [];
 
-      // ✅ SAVE CURRENT BOWLER DATA
-
-
-      // next over
       this.match.currentOver++;
       this.match.balls = 0;
 
-      this.swapStrike();
+      // ✅ KEY FIX
+      if (!this.lastBallWicket) {
+        this.swapStrike();
+      }
 
-      // ✅ ASK NEW BOWLER
+      this.lastBallWicket = false;
 
       this.match.bowler = {
         name: this.selectedBowler || 'Bowler',
@@ -578,50 +532,75 @@ export class ResultComponent implements OnInit {
 
       this.match.target = this.match.score + 1;
 
-      this.match.innings = 2;
+      // 👉 Show popup instead of prompt
+      this.showOpenerPopup = true;
 
-      // 🔥 Ask new openers for 2nd innings
-      const opener1 = prompt('Enter Team B Opener 1');
-      const opener2 = prompt('Enter Team B Opener 2');
-
-      this.match.striker = {
-        name: opener1 || 'Player 1',
-        runs: 0,
-        balls: 0,
-        fours: 0,
-        sixes: 0
-      };
-
-      this.match.nonStriker = {
-        name: opener2 || 'Player 2',
-        runs: 0,
-        balls: 0,
-        fours: 0,
-        sixes: 0
-      };
-
-      // reset
-      this.match.score = 0;
-      this.match.wickets = 0;
-      this.match.currentOver = 0;
-      this.match.balls = 0;
-
-      this.currentOverBalls = [];
-      this.oversHistory = [];
-
-      alert('2nd Innings Started');
-
-    } else {
-      this.match.isMatchEnded = true;
-      this.decideWinner();
-      // 🔥 SUPER OVER DRAW CHECK AGAIN
-      if (this.match.isSuperOver && this.match.result === 'Match Draw 🤝') {
-        alert('Super Over also tied! 😱');
-      }
+      return; // 🚨 STOP execution here
     }
+
+    // 2nd innings end
+    this.match.isMatchEnded = true;
+    this.decideWinner();
 
     this.save();
   }
+  cancelOpeners() {
+    this.teamBOpener1 = '';
+    this.teamBOpener2 = '';
+    this.showOpenerPopup = false;
+  }
+  confirmOpeners() {
+
+    if (!this.teamBOpener1 || !this.teamBOpener2) {
+      alert('Please enter both openers');
+      return;
+    }
+
+    const player1 = {
+      name: this.teamBOpener1,
+      runs: 0,
+      balls: 0,
+      fours: 0,
+      sixes: 0
+    };
+
+    const player2 = {
+      name: this.teamBOpener2,
+      runs: 0,
+      balls: 0,
+      fours: 0,
+      sixes: 0
+    };
+
+    // 🔥 STRIKE LOGIC
+    if (this.strikePlayer === 'opener1') {
+      this.match.striker = player1;
+      this.match.nonStriker = player2;
+    } else {
+      this.match.striker = player2;
+      this.match.nonStriker = player1;
+    }
+
+    // 👉 Start 2nd innings
+    this.match.innings = 2;
+
+    this.match.score = 0;
+    this.match.wickets = 0;
+    this.match.currentOver = 0;
+    this.match.balls = 0;
+
+    this.currentOverBalls = [];
+    this.oversHistory = [];
+
+    // reset popup
+    this.showOpenerPopup = false;
+    this.teamBOpener1 = '';
+    this.teamBOpener2 = '';
+    this.strikePlayer = 'opener1';
+
+    this.save();
+  }
+
   decideWinner() {
 
     // 🟡 TIE CONDITION
